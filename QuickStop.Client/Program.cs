@@ -6,6 +6,7 @@ using QuickStop.Infrastructure.Contracts;
 using QuickStop.Infrastructure.Repositories;
 using QuickStop.Infrastructure.Serializers;
 using System;
+using System.IO;
 using System.Windows.Forms;
 
 namespace QuickStop.Client
@@ -21,14 +22,14 @@ namespace QuickStop.Client
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            string s = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+            string s = Path.GetDirectoryName(Application.ExecutablePath);
 
             IMainView mainView = new MainForm();
             IHotelRoomDetailsView hotelDetailsView = new HotelDetailsForm();
             IHotelBookingView reservationView = new ReservationForm();
 
             IHotelSerializer hotelSerializer = new HotelSerializer(s);
-            IHotelBookSerializer reservationSerializer = new ReservationSerializer(s);
+            IHotelBookSerializer reservationSerializer = new HotelBookingSerializer(s);
 
             IHotelRoomRepository hotelRepository = new HotelRepository(hotelSerializer);
             IHotelBookingRepository reservationRepository = new ReservationRepository(reservationSerializer);
