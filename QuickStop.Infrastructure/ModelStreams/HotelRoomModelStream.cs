@@ -29,9 +29,9 @@ namespace QuickStop.Infrastructure.ModelStreams
 
         IEnumerable<HotelRoom> IHotelRoomModelStream.ReadAllHotels()
         {
-            List<HotelRoom> hotels = new List<HotelRoom>();
-            string file = FilePath(fileName);
-            string data = null;
+            var hotels = new List<HotelRoom>();
+            var file = FilePath(fileName);
+            var data = default(string);
 
             // Check if File Exists
             // If no file is found, a new file is made.
@@ -51,19 +51,20 @@ namespace QuickStop.Infrastructure.ModelStreams
                     // splits all data by a delimiter
                     string[] hotelParams = parser.Split(data);
 
-                    HotelRoom hotel = new HotelRoom();
-
-                    hotel.ID = Convert.ToInt32(hotelParams[0]);
-                    hotel.Name = hotelParams[1].Trim('\"');
-                    hotel.Description = hotelParams[2].Trim('\"');
-                    hotel.Price = Convert.ToDecimal(hotelParams[3]);
-                    hotel.Ratings = Convert.ToUInt16(hotelParams[4]);
-                    hotel.Location = (Location)Enum.Parse(typeof(Location), hotelParams[5]);
-                    hotel.MinGuestCount = Convert.ToInt32(hotelParams[6]);
-                    hotel.MaxGuestCount = Convert.ToInt32(hotelParams[7]);
-                    hotel.DateUntilAvailable = string.IsNullOrWhiteSpace(hotelParams[8]) ? null : (DateTime?)Convert.ToDateTime(hotelParams[8]);
-                    hotel.Icon = hotelParams[9];
-                    hotel.Room = hotelParams[10];
+                    var hotel = new HotelRoom
+                    {
+                        ID = Convert.ToInt32(hotelParams[0]),
+                        Name = hotelParams[1].Trim('\"'),
+                        Description = hotelParams[2].Trim('\"'),
+                        Price = Convert.ToDecimal(hotelParams[3]),
+                        Ratings = Convert.ToUInt16(hotelParams[4]),
+                        Location = Enum.Parse<Location>(hotelParams[5]),
+                        MinGuestCount = Convert.ToInt32(hotelParams[6]),
+                        MaxGuestCount = Convert.ToInt32(hotelParams[7]),
+                        DateUntilAvailable = string.IsNullOrWhiteSpace(hotelParams[8]) ? null : (DateTime?)Convert.ToDateTime(hotelParams[8]),
+                        Icon = hotelParams[9],
+                        Room = hotelParams[10]
+                    };
 
                     hotels.Add(hotel);
                 }
@@ -74,30 +75,29 @@ namespace QuickStop.Infrastructure.ModelStreams
 
         void IHotelRoomModelStream.WriteAllHotels(IEnumerable<HotelRoom> hotels)
         {
-            StringBuilder sb = new StringBuilder();
+            var sb = new StringBuilder();
             string file = FilePath(fileName);
 
-            using (var stream = new FileStream(file, FileMode.Create))
-            using (var writer = new StreamWriter(stream))
+            using var stream = new FileStream(file, FileMode.Create);
+            using var writer = new StreamWriter(stream);
+
+            foreach (HotelRoom hotel in hotels)
             {
-                foreach(HotelRoom hotel in hotels)
-                {
-                    sb.Clear();
+                sb.Clear();
 
-                    sb.Append(IncludeDelimiter(hotel.ID.ToString()));
-                    sb.Append(IncludeDelimiter(hotel.Name, true));
-                    sb.Append(IncludeDelimiter(hotel.Description, true));
-                    sb.Append(IncludeDelimiter(hotel.Price.ToString()));
-                    sb.Append(IncludeDelimiter(hotel.Ratings.ToString()));
-                    sb.Append(IncludeDelimiter(hotel.Location.ToString()));
-                    sb.Append(IncludeDelimiter(hotel.MinGuestCount.ToString()));
-                    sb.Append(IncludeDelimiter(hotel.MaxGuestCount.ToString()));
-                    sb.Append(IncludeDelimiter(hotel.DateUntilAvailable.ToString()));
-                    sb.Append(IncludeDelimiter(hotel.Icon));
-                    sb.Append(IncludeDelimiter(hotel.Room));
+                sb.Append(IncludeDelimiter(hotel.ID.ToString()));
+                sb.Append(IncludeDelimiter(hotel.Name, true));
+                sb.Append(IncludeDelimiter(hotel.Description, true));
+                sb.Append(IncludeDelimiter(hotel.Price.ToString()));
+                sb.Append(IncludeDelimiter(hotel.Ratings.ToString()));
+                sb.Append(IncludeDelimiter(hotel.Location.ToString()));
+                sb.Append(IncludeDelimiter(hotel.MinGuestCount.ToString()));
+                sb.Append(IncludeDelimiter(hotel.MaxGuestCount.ToString()));
+                sb.Append(IncludeDelimiter(hotel.DateUntilAvailable.ToString()));
+                sb.Append(IncludeDelimiter(hotel.Icon));
+                sb.Append(IncludeDelimiter(hotel.Room));
 
-                    writer.WriteLine(sb.ToString());
-                }
+                writer.WriteLine(sb.ToString());
             }
         }
 
@@ -118,15 +118,15 @@ namespace QuickStop.Infrastructure.ModelStreams
         /// </summary>
         /// <param name="fileName">The filename to be opened.</param>
         /// <returns></returns>
-        private string GetResourceFileContent(string fileName)
+        private static string GetResourceFileContent(string fileName)
         {
             var assembly = Assembly.GetExecutingAssembly();
             var resourceName = "QuickStop.Infrastructure.Data." + fileName;
 
             string resource = null;
 
-            using (Stream stream = assembly.GetManifestResourceStream(resourceName))
-            using(StreamReader reader = new StreamReader(stream))
+            using (var stream = assembly.GetManifestResourceStream(resourceName))
+            using (var reader = new StreamReader(stream))
             {
                 resource = reader.ReadToEnd();
             }

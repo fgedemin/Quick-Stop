@@ -32,7 +32,7 @@ namespace QuickStop.Client.Presenters
             this.hotelBookingRepository = hotelBookingRepository;
             this.referenceView = referenceView;
 
-            view.RequestCreateHotelBooking += RequestCreateHotelBooking;
+            View.RequestCreateHotelBooking += RequestCreateHotelBooking;
         }
 
         void IHotelBookingPresenter.RequestHotelBooking(int hotelIndex)
@@ -40,22 +40,23 @@ namespace QuickStop.Client.Presenters
             HotelRoom selectedHotel = hotelRoomRepository.FindHotelByID(hotelIndex);
 
             // Assigns a new Instance of HotelBookDTO, and updates the Control's Value that is Binded for Hotel Booking Details Form.
-            view.HotelBookDTO = new HotelBookDTO(hotelIndex);
+            View.HotelBookDTO = new HotelBookDTO(hotelIndex)
+            {
+                HotelName = selectedHotel.Name,
+                Cost = selectedHotel.Price,
+                HotelDescription = selectedHotel.Description,
+                HotelLocation = selectedHotel.Location.ToString(),
+                HotelRoomImage = selectedHotel.Room.ConvertToImage(),
+                MinimumGuestCount = selectedHotel.MinGuestCount,
+                MaximumGuestCount = selectedHotel.MaxGuestCount,
+                GuestCount = selectedHotel.MinGuestCount,
+                TotalCost = selectedHotel.Price,
+                CheckIn = DateTime.Now,
+                CheckOut = DateTime.Now.AddDays(1)
+            };
 
-            view.HotelBookDTO.HotelName = selectedHotel.Name;
-            view.HotelBookDTO.Cost = selectedHotel.Price;
-            view.HotelBookDTO.HotelDescription = selectedHotel.Description;
-            view.HotelBookDTO.HotelLocation = selectedHotel.Location.ToString();
-            view.HotelBookDTO.HotelRoomImage = selectedHotel.Room.ConvertToImage();
-            view.HotelBookDTO.MinimumGuestCount = selectedHotel.MinGuestCount;
-            view.HotelBookDTO.MaximumGuestCount = selectedHotel.MaxGuestCount;
-            view.HotelBookDTO.GuestCount = selectedHotel.MinGuestCount;
-            view.HotelBookDTO.TotalCost = selectedHotel.Price;
-            view.HotelBookDTO.CheckIn = DateTime.Now;
-            view.HotelBookDTO.CheckOut = DateTime.Now.AddDays(1);
 
-
-            view.DisplayHotelBooking();
+            View.DisplayHotelBooking();
         }
 
         void IHotelBookingPresenter.RequestViewHotelBooking(string reference)
@@ -66,21 +67,22 @@ namespace QuickStop.Client.Presenters
                 HotelRoom hotel = hotelRoomRepository.FindHotelByID(reservation.HotelID);
 
                 // Creates a new Instance of HotelBooDTO, and updates the Control's Value for Hotel Booking Details Form.
-                view.HotelBookDTO = new HotelBookDTO(hotel.ID);
+                View.HotelBookDTO = new HotelBookDTO(hotel.ID)
+                {
+                    HotelName = hotel.Name,
+                    HotelDescription = hotel.Description,
+                    HotelLocation = hotel.Location.ToString(),
+                    HotelRoomImage = hotel.Room.ConvertToImage(),
+                    MinimumGuestCount = hotel.MinGuestCount,
+                    MaximumGuestCount = hotel.MaxGuestCount,
+                    GuestCount = reservation.GuestCount,
+                    CheckIn = reservation.CheckIn,
+                    CheckOut = reservation.CheckOut,
+                    TotalCost = reservation.TotalCost
+                };
 
-                view.HotelBookDTO.HotelName = hotel.Name;
-                view.HotelBookDTO.HotelDescription = hotel.Description;
-                view.HotelBookDTO.HotelLocation = hotel.Location.ToString();
-                view.HotelBookDTO.HotelRoomImage = hotel.Room.ConvertToImage();
-                view.HotelBookDTO.MinimumGuestCount = hotel.MinGuestCount;
-                view.HotelBookDTO.MaximumGuestCount = hotel.MaxGuestCount;
-                view.HotelBookDTO.GuestCount = reservation.GuestCount;
-                view.HotelBookDTO.CheckIn = reservation.CheckIn;
-                view.HotelBookDTO.CheckOut = reservation.CheckOut;
-                view.HotelBookDTO.TotalCost = reservation.TotalCost;
-                
 
-                view.DisplayHotelBooking(true);
+                View.DisplayHotelBooking(true);
             }
             catch(Exception ex) // Catches any exception and display the error message.
             {
@@ -90,14 +92,14 @@ namespace QuickStop.Client.Presenters
 
         private void RequestCreateHotelBooking(object s, EventArgs e)
         {
-            HotelBook hotelBook = view.HotelBookDTO.HotelBook;
+            HotelBook hotelBook = View.HotelBookDTO.HotelBook;
             hotelBook.Reference = ReferenceGenerator.Generate(6);   // Generates 6-character reference key.
 
             hotelBookingRepository.BookHotel(hotelBook);
             hotelRoomRepository.SetHotelInavailablity(hotelBook.HotelID, hotelBook.CheckOut);
 
             referenceView.DisplayBookingReference(hotelBook.Reference);
-            view.CloseView();
+            View.CloseView();
         }
     }
 }

@@ -8,7 +8,7 @@ namespace QuickStop.Client.Base
     /// <typeparam name="TView"></typeparam>
     public abstract class PresenterBase<TView> where TView : IView
     {
-        protected TView view;
+        public TView View { get; protected set; }
 
         /// <summary>
         /// Initializes a new Instace of <see cref="PresenterBase{TView}"/>.
@@ -16,7 +16,7 @@ namespace QuickStop.Client.Base
         /// <param name="view">The View to listen events.</param>
         protected PresenterBase(TView view)
         {
-            this.view = view;
+            View = view;
         }
     }
 }

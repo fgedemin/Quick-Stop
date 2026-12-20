@@ -30,15 +30,14 @@ namespace QuickStop.Infrastructure.ModelStreams
         {
             string file = FilePath(hotelBook.Reference);
 
-            using(var stream = new FileStream(file, FileMode.Create))
-            using(var writer = new StreamWriter(stream))
-            {
-                writer.WriteLine(hotelBook.HotelID.ToString());
-                writer.WriteLine(hotelBook.GuestCount.ToString());
-                writer.WriteLine(hotelBook.CheckIn.ToString());
-                writer.WriteLine(hotelBook.CheckOut.ToString());
-                writer.WriteLine(hotelBook.TotalCost.ToString());
-            }
+            using var stream = new FileStream(file, FileMode.Create);
+            using var writer = new StreamWriter(stream);
+
+            writer.WriteLine(hotelBook.HotelID.ToString());
+            writer.WriteLine(hotelBook.GuestCount.ToString());
+            writer.WriteLine(hotelBook.CheckIn.ToString());
+            writer.WriteLine(hotelBook.CheckOut.ToString());
+            writer.WriteLine(hotelBook.TotalCost.ToString());
         }
 
         /// <summary>
@@ -52,20 +51,20 @@ namespace QuickStop.Infrastructure.ModelStreams
 
             try
             {
-                using(var stream = new FileStream(file, FileMode.Open))
-                using(var reader = new StreamReader(stream))
+                using var stream = new FileStream(file, FileMode.Open);
+                using var reader = new StreamReader(stream);
+                
+                var hotelBook = new HotelBook
                 {
-                    HotelBook hotelBook = new HotelBook();
+                    Reference = reference,
+                    HotelID = Convert.ToInt32(reader.ReadLine()),
+                    GuestCount = Convert.ToInt32(reader.ReadLine()),
+                    CheckIn = Convert.ToDateTime(reader.ReadLine()),
+                    CheckOut = Convert.ToDateTime(reader.ReadLine()),
+                    TotalCost = Convert.ToDecimal(reader.ReadLine())
+                };
 
-                    hotelBook.Reference = reference;
-                    hotelBook.HotelID = Convert.ToInt32(reader.ReadLine());
-                    hotelBook.GuestCount = Convert.ToInt32(reader.ReadLine());
-                    hotelBook.CheckIn = Convert.ToDateTime(reader.ReadLine());
-                    hotelBook.CheckOut = Convert.ToDateTime(reader.ReadLine());
-                    hotelBook.TotalCost = Convert.ToDecimal(reader.ReadLine());
-
-                    return hotelBook;
-                }
+                return hotelBook;
             }
             catch(FileNotFoundException)
             {

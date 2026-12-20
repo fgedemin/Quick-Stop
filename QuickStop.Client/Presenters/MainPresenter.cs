@@ -29,17 +29,17 @@ namespace QuickStop.Client.Presenters
             this.hotelRoomDetailsPresenter = hotelRoomDetailsPresenter;
             this.hotelBookingPresenter = hotelBookingPresenter;
 
-            view.RequestViewHotelRoomDetails += RequestViewHotelRoomDetails;
-            view.RequestViewHotelBooking += RequestViewHotelBooking;
-            view.RequestLoadHotels += RequestLoadHotels;
-            view.RequestSaveData += RequestSaveData;
+            View.RequestViewHotelRoomDetails += RequestViewHotelRoomDetails;
+            View.RequestViewHotelBooking += RequestViewHotelBooking;
+            View.RequestLoadHotels += RequestLoadHotels;
+            View.RequestSaveData += RequestSaveData;
         }
 
         private void RequestLoadHotels(object s, HotelFilterEventArgs e)
         {
             var hotels = hotelRoomRepository.GetHotels(e.Location, e.GuestCount, e.Sort);
 
-            view.LoadHotels(hotels);
+            View.LoadHotels(hotels);
         }
 
         private void RequestSaveData(object s, EventArgs e)

@@ -19,10 +19,8 @@ namespace QuickStop.Components.Helpers
         {
             try
             {
-                using (var ms = new MemoryStream(Convert.FromBase64String(base64)))
-                {
-                    return Image.FromStream(ms);
-                }
+                using var ms = new MemoryStream(Convert.FromBase64String(base64));
+                return Image.FromStream(ms);
             }
             catch(Exception ex)
             {
