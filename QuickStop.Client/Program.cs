@@ -8,9 +8,8 @@ using QuickStop.Infrastructure.ModelStreams;
 using System;
 using System.IO;
 using System.Windows.Forms;
-using Unity;
-using Unity.Injection;
-using Unity.Lifetime;
+
+using Microsoft.Extensions.DependencyInjection;
 
 namespace QuickStop.Client
 {
@@ -22,42 +21,37 @@ namespace QuickStop.Client
         [STAThread]
         static void Main()
         {
-            using(var container = Register(Path.GetDirectoryName(Application.ExecutablePath)))
-            {
-                Application.EnableVisualStyles();
-                Application.SetCompatibleTextRenderingDefault(false);
+            ApplicationConfiguration.Initialize();
 
-                container.Resolve<IMainPresenter>(); // Initialize MainPresenter First
+            using var provider = Register(Path.GetDirectoryName(Application.ExecutablePath));
 
-                Application.Run(container.Resolve<IMainView>() as MainForm);
-
-                
-                
-            }
+            Application.Run(provider.GetRequiredService<IMainPresenter>().View as MainForm);
         }
 
         /// <summary>
-        /// Creates an <see cref="IUnityContainer"/> to handle Dependency Injection.
+        /// Creates a <see cref="ServiceProvider"/> to handle Dependency Injection.
         /// </summary>
         /// <param name="baseDirectory">The base directory of a text file to be injected in a Serializer.</param>
-        /// <returns><see cref="IUnityContainer"/></returns>
-        static IUnityContainer Register(string baseDirectory)
+        /// <returns><see cref="ServiceProvider"/></returns>
+        static ServiceProvider Register(string baseDirectory)
         {
-            return new UnityContainer()
+            return new ServiceCollection()
+                .AddSingleton<IHotelRoomModelStream>(_ => new HotelRoomModelStream(baseDirectory))
+                .AddSingleton<IHotelBookModelStream>(_ => new HotelBookModelStream(baseDirectory))
+                .AddSingleton<IMainView, MainForm>()
+                .AddSingleton<IHotelRoomDetailsView, HotelRoomDetailsForm>()
+                .AddSingleton<IHotelBookingView, HotelBookingForm>()
+                .AddSingleton<IReferenceView, ReferenceForm>()
+                .AddSingleton<IHotelRoomRepository, HotelRoomRepository>()
+                .AddSingleton<IHotelBookRepository, HotelBookRepository>()
+                .AddSingleton<IHotelBookingPresenter, HotelBookingPresenter>()
+                .AddSingleton<IHotelRoomDetailsPresenter, HotelRoomDetailsPresenter>()
+                .AddSingleton<IMainPresenter, MainPresenter>()
+                .BuildServiceProvider(
 #if DEBUG
-                .AddExtension(new Diagnostic()) // Necessary if a Certain Dependency Fails to Resolve or something.
+                    new ServiceProviderOptions { ValidateOnBuild = true }
 #endif
-                .RegisterType<IHotelRoomModelStream, HotelRoomModelStream>(new InjectionConstructor(baseDirectory))
-                .RegisterType<IHotelBookModelStream, HotelBookModelStream>(new InjectionConstructor(baseDirectory))
-                .RegisterType<IMainView, MainForm>(new ContainerControlledLifetimeManager())
-                .RegisterType<IHotelRoomDetailsView, HotelRoomDetailsForm>(new ContainerControlledLifetimeManager())
-                .RegisterType<IHotelBookingView, HotelBookingForm>(new ContainerControlledLifetimeManager())
-                .RegisterType<IReferenceView, ReferenceForm>(new ContainerControlledLifetimeManager())
-                .RegisterType<IHotelRoomRepository, HotelRoomRepository>(new ContainerControlledLifetimeManager())
-                .RegisterType<IHotelBookRepository, HotelBookRepository>(new ContainerControlledLifetimeManager())
-                .RegisterType<IHotelBookingPresenter, HotelBookingPresenter>(new ContainerControlledLifetimeManager())
-                .RegisterType<IHotelRoomDetailsPresenter, HotelRoomDetailsPresenter>(new ContainerControlledLifetimeManager())
-                .RegisterType<IMainPresenter, MainPresenter>(new ContainerControlledLifetimeManager());
+                );
         }
     }
 }

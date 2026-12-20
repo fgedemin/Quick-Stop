@@ -6,7 +6,7 @@ namespace QuickStop.Infrastructure.Base
     /// <summary>
     /// Provides a Base class for <see cref="Contracts.IModelStream"/>.
     /// </summary>
-    public abstract class ModelStreamBase
+    public abstract partial class ModelStreamBase
     {
         protected readonly Regex parser;
         protected readonly string baseDirectory;
@@ -22,7 +22,7 @@ namespace QuickStop.Infrastructure.Base
         /// <param name="delimiters">A collection of characters used to read data each delimiter.</param> 
         protected ModelStreamBase(string baseDirectory, string folderDirectory, params char[] delimiters)
         {
-            parser = new Regex(",(?=(?:[^\"]*\"[^\"]*\")*(?![^\"]*\"))");
+            parser = Parser();
             extension = ".txt";
 
             this.baseDirectory = baseDirectory;
@@ -38,5 +38,8 @@ namespace QuickStop.Infrastructure.Base
         /// <param name="fileName">The Name of a Text File.</param>
         /// <returns></returns>
         protected string FilePath(string fileName) => baseDirectory + folder + fileName + extension;
+        
+        [GeneratedRegex(",(?=(?:[^\"]*\"[^\"]*\")*(?![^\"]*\"))")]
+        private static partial Regex Parser();
     }
 }

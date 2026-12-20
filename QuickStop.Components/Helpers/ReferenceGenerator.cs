@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Text;
+using System.Threading;
 
 namespace QuickStop.Components.Helpers
 {
@@ -8,8 +9,8 @@ namespace QuickStop.Components.Helpers
     /// </summary>
     public static class ReferenceGenerator
     {
-        private static readonly Random random = new Random();
-        private static readonly object syncLock = new object();
+        private static readonly Random random = new();
+        private static readonly Lock syncLock = new();
 
         private const char OFFSET = 'A';
         private const int LETTER_OFFSET = 26;

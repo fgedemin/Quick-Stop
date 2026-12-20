@@ -26,14 +26,14 @@ namespace QuickStop.Client.Presenters
             this.hotelRoomRepository = hotelRoomRepository;
             this.hotelBookingPresenter = hotelBookingPresenter;
 
-            view.RequestHotelBooking += RequestHotelBooking;
+            View.RequestHotelBooking += RequestHotelBooking;
         }
 
         void IHotelRoomDetailsPresenter.RequestViewHotelRoomDetails(int hotelIndex)
         {
             HotelRoom selectedHotel = hotelRoomRepository.FindHotelByID(hotelIndex);
 
-            view.DisplayHotelRoom(selectedHotel);
+            View.DisplayHotelRoom(selectedHotel);
         }
 
         private void RequestHotelBooking(object s, HotelSelectedEventArgs e)

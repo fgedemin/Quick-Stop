@@ -36,16 +36,14 @@ namespace QuickStop.Infrastructure.Repositories
                 list = list.Where(x => guestCount >= x.MinGuestCount && guestCount <= x.MaxGuestCount);
             }
 
-
-            switch (sort)
+            return sort switch
             {
                 //Sort by Ratings First from High to Low, then by Price from Low to High
-                case Sort.Price: return list.OrderByDescending(x => x.Ratings).OrderBy(x => x.Price);
-
+                Sort.Price => list.OrderByDescending(x => x.Ratings).OrderBy(x => x.Price),
                 //Sort by Price first from Low to High, then by Ratings from High to Low
-                case Sort.Rating: return list.OrderBy(x => x.Price).OrderByDescending(x => x.Ratings);
-                default: return list;
-            }
+                Sort.Rating => list.OrderBy(x => x.Price).OrderByDescending(x => x.Ratings),
+                _ => list,
+            };
         }
 
         void IHotelRoomRepository.Save()

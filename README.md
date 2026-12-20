@@ -1,16 +1,26 @@
 # Quick-Stop
-A Simple Hotel Booking System designed for users to find hotels in four locations provided with a filter, and allows viewing of Full Hotel Details on selecting in the list.
-Once the user wants to book a room, the user is required to provide the guest count, and checks in/out. The user is also allowed to view the booking by enting the reference provided.
+A Windows Forms hotel booking desktop application for browsing hotels, inspecting room details, and creating or looking up reservations.
+- Filter hotels by location and guest capacity, and sort listings by name, price, or rating
+- View room descriptions, amenities, pricing, and photos
+- Create reservations with automatic cost calculation and look up existing bookings
 
-Dependencies:
-- Unity Container
-- .NET Framework 4.6.1
+## Prerequisites & Build
+- Windows with [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- Visual studio (or `dotnet` CLI)
+Open `QuickStop.sln` and build/run the `QuickStop.Client` startup project, or run `dotnet run --project QuickStop.Client`.
 
-A solution is provided if a certain problem occurs:
-1. `Couldn't process file ***.resx due to its being in the Internet or Restricted zone or having the mark of the web on the file.`
-    - Open `Quick-Stop.Client > Forms` in the File Explorer
-    - Right Click each `.resx` file and select Properties
-    - Check the checkbox to unblock
-2. `Unity` package is not loaded/found
-    - Right click the solution in solution folder
-    - Clean the solution
+## Usage
+1. Choose a location, guest count, and sort order on the main window to filter available hotels.
+2. Select a hotel card to view its room details, amenities, and photos.
+3. Click **Book Now**, set the guest count and check-in/check-out dates, and click **Reserve**. A reference booking code will be generated.
+4. To view existing booking, enter the reference booking code on the lookup field to review the reservation in read-only mode.
+
+## Project Structure
+- `QuickStop.Client`: Windows Forms UI structured with Model-View-Presenter (MVP)
+- `QuickStop.Domain`: Data structure domain models
+- `QuickStop.Infrastructure`: Embedded seed catalog, flat-file persistence, and repository implementations
+- `QuickStop.Components`: Booking reference generator, base64 image conversion, and shared helpers
+
+## Limitations
+- hotel listings are fixed to a bundled catalog of four locations
+- Check-in dates are restricted to today or later, so looking up older booking clamps its displayed check-in date

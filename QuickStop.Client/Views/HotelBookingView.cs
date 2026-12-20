@@ -1,6 +1,7 @@
 ﻿using QuickStop.Client.Contracts.Views;
 using QuickStop.Client.DTO;
 using System;
+using System.ComponentModel;
 
 namespace QuickStop.Client.Views
 {
@@ -19,6 +20,8 @@ namespace QuickStop.Client.Views
         }
         #endregion
 
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public HotelBookDTO HotelBookDTO { get; set; }
 
 
